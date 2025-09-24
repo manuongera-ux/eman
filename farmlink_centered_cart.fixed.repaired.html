@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Farmlink — Farmers Marketplace</title>
+<meta content="Buy direct from local farmers. Fresh produce, fair prices — support small-scale farmers in your region." name="description"/>
+<style>
+  /* ===========================
+     Styles (kept intentionally compact)
+     =========================== */
+  :root{
+    --bg:#0f172a;
+    --panel:#0b1223;
+    --muted:#94a3b8;
+    --border:#334155;
+    --text:#e5e7eb;
+    --accent:#22c55e;
+    --accent-2:#06b6d4;
+    --danger:#ef4444;
+    --link:#93c5fd;
+    --shadow: 0 10px 20px rgba(0,0,0,.25), 0 2px 6px rgba(0,0,0,.2);
+    --radius:14px; --radius-sm:10px; --radius-xs:8px; --gap:16px;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Cantarell,Noto Sans,sans-serif;background:linear-gradient(160deg,var(--bg),#0b1223 40%,#0a0f1e);color:var(--text);-webkit-font-smoothing:antialiased}
+  a{color:var(--link);text-decoration:none}
+  img{max-width:100%;display:block}
+  .container{max-width:1200px;margin:0 auto;padding:0 16px}
+  header{position:sticky;top:0;z-index:50;background:rgba(15,23,42,.7);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+  .topbar{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 0}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
+  .search{flex:1;display:flex;gap:8px;align-items:center;max-width:520px;margin:0 12px}
+  .search input{flex:1;padding:10px 12px;border-radius:var(--radius-xs);border:1px solid var(--border);background:#0b1223;color:var(--text)}
+  .actions{display:flex;align-items:center;gap:10px}
+  .btn,button,.chip{border:1px solid var(--border);background:linear-gradient(180deg,#16233e,#0e1a33);color:var(--text);padding:10px 14px;border-radius:var(--radius-xs);cursor:pointer;transition:.2s ease;display:inline-flex;align-items:center;gap:8px}
+  .btn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+  .btn.accent{background:linear-gradient(180deg,#16a34a,#15803d);border-color:#14532d}
+  .btn.ghost{background:transparent}
+  .chip{font-size:.85rem;padding:6px 10px;background:#0b1223}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);background:#0b1223;font-size:.85rem}
+  nav{border-top:1px solid var(--border)}
+  .menu{display:flex;gap:14px;overflow:auto;padding:8px 0}
+  .menu a{padding:8px 10px;border-radius:8px}
+  .menu a.active,.menu a:hover{background:#0b1223}
+  .hero{display:grid;grid-template-columns:1.2fr .8fr;gap:24px;padding:28px 0 8px;align-items:center}
+  .hero .card{border:1px solid var(--border);border-radius:var(--radius);padding:28px;background:radial-gradient(1200px 250px at -100px -200px,rgba(34,197,94,.25),transparent 40%),#0b1223;box-shadow:var(--shadow)}
+  .hero h1{font-size:clamp(1.8rem,4.2vw,3rem);margin:0 0 12px}
+  .filters{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+  select,.input{padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#0b1223;color:var(--text)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .card{border:1px solid var(--border);border-radius:var(--radius);background:linear-gradient(180deg,#0b1223,#0b1223);box-shadow:var(--shadow);overflow:hidden}
+  .card .media{aspect-ratio:4/3;background:#0b1223;display:grid;place-items:center}
+  .card .body{padding:14px}
+  .price{font-weight:700}
+  .section{padding:28px 0}
+  .section h2{margin:0 0 14px}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .table{width:100%;border-collapse:collapse}
+  .table th,.table td{border:1px solid var(--border);padding:10px;text-align:left}
+  footer{border-top:1px solid var(--border);margin-top:28px}
+  .footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;padding:18px 0}
+  dialog{border:none;border-radius:16px;padding:0;background:#0b1223;color:var(--text);box-shadow:var(--shadow);width:min(720px,96vw)}
+  dialog::backdrop{background:rgba(0,0,0,.45)}
+  .modal-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--border)}
+  .modal-body{padding:16px}
+  .modal-footer{padding:12px 16px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  .right{margin-left:auto}
+  .muted{color:var(--muted)}
+  .danger{color:var(--danger)}
+  .success{color:var(--accent)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .stack{display:flex;flex-direction:column;gap:10px}
+  @media (max-width:900px){ .hero{grid-template-columns:1fr} .split{grid-template-columns:1fr} .footer-grid{grid-template-columns:1fr} }
+  @media (max-width:700px){
+    .filters{flex-direction:column;align-items:stretch}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+    .grid-2{grid-template-columns:1fr}
+    .grid-3{grid-template-columns:1fr}
+    .table th,.table td{padding:8px;font-size:13px}
+    header .brand span{font-size:0.95rem}
+  }
+  /* small toast style (non-invasive) */
+  #toast{position:fixed;right:20px;bottom:20px;background:#081426;padding:10px 14px;border-radius:10px;border:1px solid rgba(255,255,255,0.03);display:inline-block;opacity:0;transform:translateY(8px);transition:all .25s ease;z-index:9999}
+  #toast.show{opacity:1;transform:translateY(0)}
+
+  /* --- Mobile Usability Enhancements --- */
+@media (max-width:700px) {
+  .search {
+    max-width: 100%;
+    flex: 1;
+  }
+  .search input {
+    font-size: 0.95rem;
+    padding: 8px 12px;
+  }
+}
+
+@media (max-width:420px) {
+  .grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+  .card .body h3 {
+    font-size: 1rem;
+  }
+}
+
+.btn {
+  min-height: 44px;
+  padding: 12px 16px;
+  font-size: 1rem;
+}
+
+dialog {
+  max-width: 96vw;
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  border-radius: 10px;
+}
+
+.modal-body {
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+}
+
+@media (max-width:600px) {
+  footer {
+    flex-direction: column;
+    text-align: center;
+    gap: 8px;
+  }
+}
+/* --- End Mobile Enhancements --- */
+
+
+/* Responsive improvements for small devices */
+
+/* Navigation bar: stack items or hide some in mobile */
+@media (max-width:600px) {
+  header nav {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+}
+
+/* Product grid: single column on small devices */
+@media (max-width:600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tables: make scrollable */
+@media (max-width:600px) {
+  table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+
+/* Modals: shrink to fit viewport */
+dialog {
+  max-width: 90vw;
+  max-height: 90vh;
+}
+
+/* --- Injected: center the cart dialog only (minimal, non-invasive) --- */
+dialog#cartModal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  z-index: 99999; /* ensure it sits above footer */
+}
+/* Ensure backdrop covers the viewport (defensive) */
+dialog::backdrop {
+  background: rgba(0,0,0,0.45);
+}
+/* --- End injected CSS --- */
+
+</style>
+<meta content="Farmlink — Farmers Marketplace" property="og:title"/>
+<meta content="Buy direct from local farmers. Fresh produce, fair prices — support small-scale farmers in your region." property="og:description"/>
+<meta content="website" property="og:type"/>
+<meta content="https://yourdomain.com/" property="og:url"/>
+<meta content="https://yourdomain.com/assets/farmlink-preview.jpg" property="og:image"/>
+<meta content="summary_large_image" name="twitter:card"/>
+<meta content="Farmlink — Farmers Marketplace" name="twitter:title"/>
+<meta content="Buy direct from local farmers. Fresh produce, fair prices — support small-scale farmers in your region." name="twitter:description"/>
+<meta content="https://yourdomain.com/assets/farmlink-preview.jpg" name="twitter:image"/>
+</head>
+<body>
+<header>
+<div class="container topbar">
+<a aria-label="Farmlink home" class="brand" href="#home">
+<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewbox="0 0 24 24"><path d="M2 12s4-8 10-8 10 8 10 8-4 8-10 8S2 12 2 12Z"></path><path d="M12 4v16M2 12h20"></path></svg>
+<span>Farmlink</span>
+<span class="badge" id="langBadge">EN</span>
+</a>
+<div class="search" role="search">
+<input aria-label="Search" id="searchInput" name="searchInput" placeholder="Search produce, farmers…" type="search"/>
+<button class="btn" id="searchBtn" type="button">Search</button>
+</div>
+<div class="actions" id="headerActions"></div>
+</div>
+<nav>
+<div aria-label="Primary" class="container menu">
+<a class="active" href="#home">Home</a>
+<a href="#products">Products</a>
+<a href="#farmers">Farmers</a>
+<a href="#blog">Knowledge</a>
+<a href="#tracking">Track Order</a>
+<a href="#rewards">Rewards</a>
+<span class="right"></span>
+<a class="chip" href="#admin" title="Admin panel">Admin</a>
+</div>
+</nav>
+</header>
+<main class="container">
+<!-- HERO -->
+<section aria-label="Hero" class="hero" id="home">
+<div class="card">
+<h1 data-i18n="hero_h1">Buy direct from local farmers</h1>
+<p class="muted" data-i18n="hero_p">Fresh produce, fair prices — support small-scale farmers in your region.</p>
+<div class="stack" style="flex-direction:row;gap:10px;flex-wrap:wrap">
+<a class="btn accent" data-i18n="shop_produce" href="#products">Shop produce</a>
+<a class="btn" data-i18n="meet_farmers" href="#farmers">Meet farmers</a>
+<span class="badge">✅ Verified farmers · 🛡️ Safe checkout · 🚚 Next-day delivery*</span>
+</div>
+</div>
+<div aria-label="Promo image" class="card">
+<div class="media" style="background: radial-gradient(400px 120px at 20% 0, rgba(6,182,212,.25), transparent 40%), var(--panel)">
+<svg aria-hidden="true" height="100%" viewbox="0 0 200 120" width="100%">
+<rect fill="#0e1a33" height="120" rx="12" stroke="#334155" width="200" x="0" y="0"></rect>
+<g fill="#22c55e">
+<circle cx="40" cy="70" r="18"></circle>
+<circle cx="80" cy="65" r="22"></circle>
+<circle cx="120" cy="60" r="26"></circle>
+<circle cx="170" cy="55" r="20"></circle>
+</g>
+<rect fill="#334155" height="8" rx="4" width="180" x="10" y="90"></rect>
+</svg>
+</div>
+</div>
+</section>
+<!-- MARKETPLACE -->
+<section aria-label="Marketplace" class="section" id="products">
+<h2>Marketplace</h2>
+<div aria-label="Filters" class="filters">
+<select aria-label="Category" id="filterCategory" name="filterCategory">
+<option value="">All categories</option>
+</select>
+<select aria-label="Location" id="filterLocation" name="filterLocation">
+<option value="">All locations</option>
+</select>
+<select aria-label="Sort" id="sortSelect" name="sortSelect">
+<option value="newest">Newest</option>
+<option value="priceAsc">Price: Low → High</option>
+<option value="priceDesc">Price: High → Low</option>
+</select>
+<button class="btn ghost" id="clearFiltersBtn" type="button">Clear</button>
+</div>
+<form class="filters" id="filterForm">
+<select name="category">
+<option value="">All Categories</option>
+<option value="vegetables">Vegetables</option>
+<option value="fruits">Fruits</option>
+</select>
+<input name="minPrice" placeholder="Min Price" type="number"/>
+<input name="maxPrice" placeholder="Max Price" type="number"/>
+<button type="submit">Apply Filters</button>
+</form>
+<div class="grid" data-role="buyer" id="productsGrid" role="list"></div>
+<div style="text-align:center;margin-top:12px">
+<button class="btn" id="loadMoreBtn" type="button">Load more</button>
+</div>
+</section>
+<!-- FARMERS -->
+<section aria-label="Farmers" class="section" id="farmers">
+<div class="split">
+<div>
+<h2>Meet Our Farmers</h2>
+<p class="muted">Real people behind your food.</p>
+<div class="grid" id="farmersGrid"></div>
+<p style="margin-top:10px"><a class="btn ghost" href="#farmers" id="viewAllFarmers">View all</a></p>
+</div>
+<div>
+<h2>Farmer Spotlight</h2>
+<div class="card" id="farmerSpotlight">
+<div class="media"><span>👩🏽‍🌾</span></div>
+<div class="body">
+<h3 id="spotlightName">Spotlight</h3>
+<p id="spotlightBio">Loading…</p>
+<button class="btn" id="spotlightShopBtn" type="button">Shop Spotlight’s Produce</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- KNOWLEDGE HUB & TESTIMONIALS -->
+<section aria-label="Knowledge Hub" class="section" id="blog">
+<div class="split">
+<div>
+<h2>Knowledge Hub</h2>
+<div class="grid" id="articlesGrid"></div>
+<p style="margin-top:10px"><button class="btn" data-open="articleModal" type="button">Contribute</button></p>
+</div>
+<div>
+<h2>What Our Buyers Say</h2>
+<div class="card" id="testimonials">
+<div class="body">
+<blockquote id="quote">Loading…</blockquote>
+<div class="muted" id="quoteBy"></div>
+<div style="margin-top:10px;display:flex;gap:8px">
+<button aria-label="Previous" class="btn ghost" id="prevQuote" type="button">‹</button>
+<button aria-label="Next" class="btn ghost" id="nextQuote" type="button">›</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- TRACKING / SUBSCRIBE / REWARDS -->
+<section aria-label="Track Your Order" class="section" id="tracking">
+<h2>Track Your Order</h2>
+<div class="grid-3">
+<div class="card"><div class="body stack">
+<label for="trackInput">Order ID</label>
+<input class="input" id="trackInput" name="trackInput" placeholder="e.g. FM-1001"/>
+<button class="btn" id="trackBtn" type="button">Track</button>
+<div class="muted" id="trackStatus">Status: —</div>
+<p class="muted">If you placed an order while logged in you can also visit <a data-open="ordersModal" href="#">My Orders</a> to see full details.</p>
+</div></div>
+<div class="card"><div class="body stack">
+<h3>Subscribe</h3>
+<p class="muted">We send occasional updates — fresh produce alerts, farmer stories and promotions.</p>
+<input aria-label="your@email.com" class="input" id="subscribeEmail" name="subscribeEmail" placeholder="your@email.com" type="email"/>
+<button class="btn" id="subscribeBtn" type="button">Subscribe</button>
+<div class="muted" id="subscribeMsg"></div>
+</div></div>
+<div aria-label="Rewards" class="card" id="rewards"><div class="body stack">
+<h3>Earn Rewards</h3>
+<p class="muted">Earn points every time you buy from local farmers. Redeem them for discounts on your next purchase!</p>
+<button class="btn" data-open="rewardsModal" type="button">Check My Points</button>
+</div></div>
+</div>
+</section>
+<!-- ADMIN -->
+<section aria-label="Admin Panel" class="section" id="admin">
+<div class="split">
+<div>
+<h2>Admin Dashboard</h2>
+<div class="grid-3">
+<div class="card"><div class="body"><div class="muted">Total Products</div><div class="price" id="totalProducts">—</div></div></div>
+<div class="card"><div class="body"><div class="muted">Total Orders</div><div class="price" id="totalOrders">—</div></div></div>
+<div class="card"><div class="body"><div class="muted">Pending Reviews</div><div class="price" id="pendingReviews">—</div></div></div>
+</div>
+</div>
+<div>
+<h2>List a New Product</h2>
+<form class="card" data-role="farmer" id="sellForm" novalidate="">
+<div class="body grid-2">
+<label>Product Name <input aria-label="name" class="input" name="name" required=""/></label>
+<label>Category
+              <select aria-label="newCategory" class="input" id="newCategory" name="category" required=""></select>
+</label>
+<label>Price (KES) <input aria-label="price" class="input" min="0" name="price" required="" step="0.01" type="number"/></label>
+<label>Unit <input aria-label="kg, litre, bunch…" class="input" name="unit" placeholder="kg, litre, bunch…" required=""/></label>
+<label>Quantity <input aria-label="qty" class="input" min="0" name="qty" required="" type="number"/></label>
+<label>County <input aria-label="e.g. Meru" class="input" name="location" placeholder="e.g. Meru" required=""/></label>
+<label>Description <textarea aria-label="Short description" class="input" name="desc" placeholder="Short description" rows="3"></textarea></label>
+<label>Photo <input accept="image/*" aria-label="photoUpload" class="input" id="photoUpload" name="photo" type="file"/></label>
+</div>
+<div class="modal-footer">
+<button class="btn ghost" id="sellCancel" type="button">Cancel</button>
+<button class="btn accent" type="submit">Publish</button>
+</div>
+</form>
+</div>
+</div>
+<h3 style="margin-top:20px">Manage Products</h3>
+<div class="card"><div class="body">
+<table aria-label="Manage Products" class="table" id="productsTable">
+<thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Category</th><th scope="col">Price</th><th scope="col">Owner</th><th scope="col">Actions</th></tr></thead>
+<tbody></tbody>
+</table>
+</div></div>
+<h3>Manage Orders</h3>
+<div class="card"><div class="body">
+<table aria-label="Manage Orders" class="table" id="ordersTable">
+<thead><tr><th scope="col">Order ID</th><th scope="col">User</th><th scope="col">Total</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+<tbody></tbody>
+</table>
+</div></div>
+<h3>Manage Reviews</h3>
+<div class="card"><div class="body">
+<table aria-label="Manage Reviews" class="table" id="reviewsTable">
+<thead><tr><th scope="col">ID</th><th scope="col">Product</th><th scope="col">User</th><th scope="col">Rating</th><th scope="col">Review</th><th scope="col">Actions</th></tr></thead>
+<tbody></tbody>
+</table>
+</div></div>
+</section>
+<section data-role="farmer" id="farmerDashboard">
+<h2>Farmer Dashboard</h2>
+<div id="salesSummary">Loading sales summary...</div>
+<div id="topProducts"></div>
+<div id="lowStock"></div>
+</section>
+<section data-role="farmer" id="inventoryManagement">
+<h2>Inventory Management</h2>
+<form id="inventoryForm">
+<label>Tomatoes Stock:
+          <input name="tomatoes" type="number" value="100"/>
+</label>
+<button type="submit">Update Inventory</button>
+</form>
+</section>
+<section data-role="buyer" id="subscriptions">
+<h2>Subscribe to a Produce Box</h2>
+<form id="subscribeForm">
+<select name="boxType">
+<option value="veggie">Veggie Box (Weekly)</option>
+<option value="fruit">Fruit Box (Weekly)</option>
+<option value="mixed">Mixed Box (Weekly)</option>
+</select>
+<button type="submit">Subscribe with M-Pesa</button>
+</form>
+</section>
+<section data-role="farmer" id="productManagement">
+<h2>Manage Your Products</h2>
+<div id="farmerProducts">Loading your products...</div>
+<form enctype="multipart/form-data" id="addProductForm">
+<h3>Add New Product</h3>
+<input name="name" placeholder="Product Name" required="" type="text"/>
+<input name="price" placeholder="Price" required="" type="number"/>
+<input name="stock" placeholder="Stock Quantity" required="" type="number"/>
+<button type="submit">Add Product</button><input accept="image/*" name="image" required="True" type="file"/>
+</form>
+</section>
+<form data-role="farmer" enctype="multipart/form-data" id="editProductForm" style="display:none;">
+<h3>Edit Product</h3>
+<input name="id" type="hidden"/>
+<input name="name" placeholder="Product Name" required="" type="text"/>
+<input name="price" placeholder="Price" required="" type="number"/>
+<input name="stock" placeholder="Stock Quantity" required="" type="number"/>
+<button type="submit">Save Changes</button><input accept="image/*" name="image" type="file"/>
+</form>
+</main>
+<footer>
+<div class="container footer-grid">
+<div>
+<h3>Farmlink</h3>
+<p class="muted">Connecting small-scale farmers to local markets. Built with ❤️ for resilient agriculture.</p>
+</div>
+<div>
+<h4>Help</h4>
+<ul>
+<li><a href="#tracking" id="footerTrack">Track order</a></li>
+<li><a href="#">Payment options</a></li>
+<li><a href="#">Shipping &amp; returns</a></li>
+</ul>
+</div>
+<div>
+<h4>Contact</h4>
+<ul>
+<li><a href="mailto:support@farmlink.example">support@farmlink.example</a></li>
+<li><a href="tel:+254700000000">+254 700 000 000</a></li>
+</ul>
+</div>
+</div>
+</footer>
+<!-- MODALS -->
+<dialog aria-labelledby="authTitle" id="authModal">
+<div class="modal-header"><h3 id="authTitle">Login</h3><button aria-label="Close" class="btn ghost" data-close="" type="button">✕</button></div>
+<div class="modal-body">
+<div class="stack">
+<!-- Name field (hidden by default, shown for signup) -->
+<label id="authNameWrap" style="display:none">
+        Name
+        <input aria-label="authName" class="input" id="authName" name="authName" type="text"/>
+</label>
+<label>Email <input aria-label="authEmail" class="input" id="authEmail" name="authEmail" required="" type="email"/></label>
+<label>Password <input aria-label="authPass" class="input" id="authPass" name="authPass" required="" type="password"/></label>
+<div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+<button class="btn accent" id="authSubmit" type="button">Continue</button>
+<button class="btn ghost" id="switchToSignup" type="button">Switch to Sign up</button>
+<button class="btn ghost right" data-open="resetModal" type="button">Forgot?</button>
+<p style="text-align:center;margin-top:10px;">Don't have an account? Switch to Sign Up</p>
+</div>
+<div class="muted" id="authMsg"></div>
+</div>
+</div>
+</dialog>
+<dialog aria-labelledby="cartTitle" data-role="buyer" id="cartModal">
+<div class="modal-header"><h3 id="cartTitle">Your Cart</h3><button aria-label="Close" class="btn ghost" data-close="" type="button">✕</button></div>
+<div class="modal-body"><div class="stack" id="cartList"></div>
+<div style="display:flex;justify-content:space-between;margin-top:10px"><strong>Total</strong><strong id="cartTotal">KES 0</strong></div>
+</div>
+<div class="modal-footer"><button class="btn ghost" data-close="" type="button">Close</button><button class="btn accent" id="checkoutBtn" type="button">Pay with M-Pesa</button></div>
+</dialog>
+<dialog aria-labelledby="ordersTitle" data-role="farmer" id="ordersModal">
+<div class="modal-header"><h3 id="ordersTitle">My Orders</h3><button aria-label="Close" class="btn ghost" data-close="" type="button">✕</button></div>
+<div class="modal-body"><div class="stack" id="ordersList">Loading…</div></div>
+<div class="modal-footer"><button class="btn" data-close="" type="button">Close</button></div>
+</dialog>
+<dialog aria-labelledby="wishTitle" id="wishlistModal">
+<div class="modal-header"><h3 id="wishTitle">Your Wishlist</h3><button aria-label="Close" class="btn ghost" data-close="" type="button">✕</button></div>
+<div class="modal-body"><div class="stack" id="wishlistList">Loading…</div></div>
+<div class="modal-footer"><button class="btn" data-close="" type="button">Close</button></div>
+</dialog>
+<dialog aria-labelledby="articleTitle" id="articleModal">
+<div class="modal-header"><h3 id="articleTitle">Write an article</h3><button aria-label="Close" class="btn ghost" data-close="" type="button">✕</button></div>
+<div class="modal-body">
+<div class="stack">
+<label>Title <input aria-label="articleTitleInput" class="input" id="articleTitleInput" name="articleTitleInput"/></label>
+<label>Content <textarea aria-label="articleBody" class="input" id="articleBody" name="articleBody" rows="6"></textarea></label>
+</div>
+</div>
+<div class="modal-footer"><button class="btn ghost" data-close="" type="button">Close</button><button class="btn accent" id="publishArticleBtn" type="button">Publish</button></div>
+</dialog>
+<dialog aria-labelledby="contactTitle" id="contactModal">
+<div class="modal-header"><h3 id="contactTitle">Contact seller</h3><button aria-label="Close" class="btn ghost" data-close="" type="button">✕</button></div>
+<div class="modal-body">
+<p class="muted" id="contactSummary">No contact provided.</p>
+<div class="grid-3">
+<button class="btn" id="callSeller" type="button">Call</button>
+<button class="btn" id="smsSeller" type="button">SMS</button>
+<button class="btn" id="emailSeller" type="button">Email</button>
+</div>
+<div class="stack" style="margin-top:10px">
+<div class="muted">Chat with seller (placeholder).</div>
+<div id="chatBox" style="min-height:120px;border:1px solid var(--border);border-radius:8px;padding:10px"></div>
+<div style="display:flex;gap:8px"><input aria-label="Type a message" class="input" id="chatInput" name="chatInput" placeholder="Type a message"/><button class="btn" id="sendChatBtn" type="button">Send</button></div>
+</div>
+</div>
+<div class="modal-footer"><button class="btn" data-close="" type="button">Close</button></div>
+</dialog>
+<dialog aria-labelledby="confirmTitle" id="confirmModal">
+<div class="modal-header"><h3 id="confirmTitle">Confirm delete</h3><button aria-label="Close" class="btn ghost" data-close="" type="button">✕</button></div>
+<div class="modal-body">Are you sure you want to delete this item?</div>
+<div class="modal-footer"><button class="btn ghost" data-close="" type="button">Cancel</button><button class="btn danger" id="confirmDeleteBtn" type="button">Delete</button></div>
+</dialog>
+<dialog aria-labelledby="resetTitle" id="resetModal">
+<div class="modal-header"><h3 id="resetTitle">Reset Password</h3><button aria-label="Close" class="btn ghost" data-close="" type="button">✕</button></div>
+<div class="modal-body stack"><label>Email address <input aria-label="resetEmail" class="input" id="resetEmail" name="resetEmail" type="email"/></label><div class="muted" id="resetMsg"></div></div>
+<div class="modal-footer"><button class="btn ghost" data-close="" type="button">Close</button><button class="btn accent" id="resetBtn" type="button">Send Reset Link</button></div>
+</dialog>
+<dialog aria-labelledby="rewardsTitle" id="rewardsModal">
+<div class="modal-header"><h3 id="rewardsTitle">Rewards</h3><button aria-label="Close" class="btn ghost" data-close="" type="button">✕</button></div>
+<div class="modal-body"><div id="rewardsInfo">Loading…</div></div>
+<div class="modal-footer"><button class="btn" data-close="" type="button">Close</button></div>
+</dialog>
+<dialog aria-labelledby="reviewTitle" id="reviewModal">
+<div class="modal-header"><h3 id="reviewTitle">Write a review</h3><button aria-label="Close" class="btn ghost" data-close="" type="button">✕</button></div>
+<div class="modal-body stack">
+<label>Rating
+      <select aria-label="reviewRating" class="input" id="reviewRating" name="reviewRating">
+<option value="5">5 — Excellent</option>
+<option value="4">4 — Good</option>
+<option value="3">3 — Okay</option>
+<option value="2">2 — Poor</option>
+<option value="1">1 — Terrible</option>
+</select>
+</label>
+<label>Review <textarea aria-label="reviewText" class="input" id="reviewText" name="reviewText" rows="4"></textarea></label>
+<div class="muted" id="reviewMsg"></div>
+</div>
+<div class="modal-footer"><button class="btn ghost" data-close="" type="button">Cancel</button><button class="btn accent" id="submitReviewBtn" type="button">Submit review</button></div>
+</dialog>
+<!-- non-invasive toast -->
+<div aria-atomic="true" aria-live="polite" id="toast" role="status" style="display:none;"></div>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+
+// Ensure non-submit buttons don't accidentally submit forms.
+document.querySelectorAll('button:not([type])').forEach(b => { try { b.type = 'button'; } catch(e){} });
+
+// Attach direct listeners for data-close elements (defensive)
+document.querySelectorAll('[data-close]').forEach(btn => {
+  try {
+    btn.addEventListener('click', e => { e.preventDefault(); closeModal(e.currentTarget); });
+  } catch (e) {}
+});
+
+// Close open dialogs on Escape
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('dialog[open]').forEach(d => { try { d.close(); } catch(e){} });
+  }
+});
+  const API_BASE = '/api';
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const fmt = n => `KES ${Number(n || 0).toLocaleString('en-KE', {maximumFractionDigits: 2})}`;
+
+  const PAGE_SIZE = 12;
+  let productsOffset = 0;
+  let authMode = 'login'; // 'login' or 'signup'
+  let qi = 0; // testimonial index
+
+  // ---------- helpers ----------
+  function escapeHtml(str) { const d = document.createElement('div'); d.textContent = str == null ? '' : String(str); return d.innerHTML; }
+  function showToast(msg) {
+    const t = $('#toast');
+    if (t) {
+      t.style.display = 'inline-block';
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => { t.classList.remove('show'); }, 3000);
+      return;
+    }
+    // fallback
+    try { alert(msg); } catch (e) { console.log(msg); }
+  }
+  function openModal(id) { const d = document.getElementById(id); if (!d) return; try { d.showModal(); } catch (e) { console.warn('showModal failed', e); } }
+  
+function closeModal(el) {
+    if (!el) return;
+    // if caller passed an id string, close by id
+    if (typeof el === 'string') {
+      const d = document.getElementById(el);
+      if (d && typeof d.close === 'function') d.close();
+      return;
+    }
+    // if passed an element (like the close button), find the enclosing dialog
+    try {
+      const dlg = (el && el.closest) ? el.closest('dialog') : null;
+      if (dlg && typeof dlg.close === 'function') {
+        dlg.close();
+        return;
+      }
+    } catch (e) { /* ignore */ }
+
+    // fallback: if the element has a data-close attribute referencing an id, close that
+    const targetId = el && el.getAttribute ? el.getAttribute('data-close') : null;
+    if (targetId) {
+      const d2 = document.getElementById(targetId);
+      if (d2 && typeof d2.close === 'function') d2.close();
+    }
+}
+
+  function debounce(fn, wait = 300) { let t; return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), wait); }; }
+
+  // ---------- API wrappers (FormData-aware; CSRF header name fixed) ----------
+  async function apiFetch(path, opts = {}) {
+    opts.credentials = 'include';
+    opts.headers = opts.headers || {};
+    // Only set Content-Type if body is NOT FormData
+    if (!(opts.body instanceof FormData)) {
+      opts.headers['Content-Type'] = opts.headers['Content-Type'] || 'application/json';
+    } else {
+      // let browser set boundary
+      delete opts.headers['Content-Type'];
+    }
+    // attach CSRF token (if present) for non-GET
+    if (!opts.method || opts.method.toUpperCase() !== 'GET') {
+      if (state.csrf) opts.headers['X-CSRF-Token'] = state.csrf;
+    }
+    const res = await fetch(API_BASE + path, opts);
+    if (res.status === 401) {
+      state.user = null;
+      renderHeader();
+    }
+    const text = await res.text();
+    try { return JSON.parse(text || '{}'); } catch (e) { return { raw: text }; }
+  }
+
+  async function apiGet(path) { return apiFetch(path, { method: 'GET' }); }
+  async function apiPost(path, body) {
+    if (body instanceof FormData) {
+      return apiFetch(path, { method: 'POST', body });
+    } else {
+      return apiFetch(path, { method: 'POST', body: body && typeof body === 'object' ? JSON.stringify(body) : body });
+    }
+  }
+  async function apiPut(path, body) {
+    if (body instanceof FormData) {
+      return apiFetch(path, { method: 'PUT', body });
+    } else {
+      return apiFetch(path, { method: 'PUT', body: body && typeof body === 'object' ? JSON.stringify(body) : body });
+    }
+  }
+  // allow optional body with DELETE
+  async function apiDelete(path, body = null) {
+    const opts = { method: 'DELETE' };
+    if (body !== null) opts.body = body instanceof FormData ? body : (typeof body === 'object' ? JSON.stringify(body) : body);
+    return apiFetch(path, opts);
+  }
+
+  // ---------- app state ----------
+  const state = {
+    user: null,
+    csrf: null,
+    cartLocal: JSON.parse(localStorage.getItem('fm_cart') || '[]'),
+    products: [],
+    categories: [],
+    farmers: [],
+    testimonials: [],
+    orders: [],
+    reviews: [],
+    rewards: 0,
+    lang: localStorage.getItem('fm_lang') || 'EN',
+    locations: []
+  };
+
+  function saveLocalCart() { localStorage.setItem('fm_cart', JSON.stringify(state.cartLocal)); }
+
+  const i18n = {
+    EN: { hero_h1: 'Buy direct from local farmers', hero_p: 'Fresh produce, fair prices — support small-scale farmers in your region.', switch: 'Switch', shop_produce: 'Shop produce', meet_farmers: 'Meet farmers' },
+    SW: { hero_h1: 'Nunua moja kwa moja kutoka kwa wakulima wa karibu', hero_p: 'Mazao mabichi, bei nafuu — saidia wakulima wadogo katika eneo lako.', switch: 'Badilisha', shop_produce: 'Nunua mazao', meet_farmers: 'Kutana na wakulima' }
+  };
+
+  function applyLang() {
+    $('#langBadge').textContent = state.lang;
+    $$('#home [data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (key && i18n[state.lang] && i18n[state.lang][key]) el.textContent = i18n[state.lang][key];
+    });
+    const sb = $('#switchLangBtn')?.querySelector('span');
+    if (sb) sb.textContent = i18n[state.lang].switch;
+  }
+
+  // ---------- render header / auth area ----------
+  function renderHeader() {
+    const el = $('#headerActions');
+    if (!el) return;
+    el.innerHTML = `
+      <button class="btn ghost" id="switchLangBtn" title="Switch language">🌐 <span>${i18n[state.lang].switch}</span></button>
+      <button class="btn" id="sellBtn">Sell Produce</button>
+      <span id="authArea"></span>
+      <button class="btn" id="cartBtn">🛒 <span id="cartCount">0</span></button>
+    `;
+    const switchBtn = $('#switchLangBtn');
+    if (switchBtn) switchBtn.addEventListener('click', () => { state.lang = state.lang === 'EN' ? 'SW' : 'EN'; localStorage.setItem('fm_lang', state.lang); applyLang(); });
+    const cartBtn = $('#cartBtn');
+    if (cartBtn) cartBtn.addEventListener('click', () => openModal('cartModal'));
+    const sellBtn = $('#sellBtn');
+    if (sellBtn) sellBtn.addEventListener('click', () => { if (!state.user) { openModal('authModal'); } else { location.hash = '#admin'; } });
+    renderAuthArea();
+    renderCartUI();
+  }
+
+  function renderAuthArea() {
+    const a = $('#authArea');
+    if (!a) return;
+    a.innerHTML = '';
+    if (state.user) {
+      a.innerHTML = `<span class="chip">Hi, ${escapeHtml(state.user.name || state.user.email || '')}</span><button class="btn ghost" id="ordersBtn">My Orders</button><button class="btn ghost" id="wishlistBtn">Wishlist</button><button class="btn" id="logoutBtn">Logout</button>`;
+      const ordersBtn = $('#ordersBtn');
+      ordersBtn && ordersBtn.addEventListener('click', () => { populateOrders(); openModal('ordersModal'); });
+      const wishlistBtn = $('#wishlistBtn');
+      wishlistBtn && wishlistBtn.addEventListener('click', () => { populateWishlist(); openModal('wishlistModal'); });
+      $('#logoutBtn') && $('#logoutBtn').addEventListener('click', async () => {
+        try { await apiPost('/auth/logout', {}); } catch (e) { console.warn(e); }
+        state.user = null; state.csrf = null; renderHeader();
+      });
+    } else {
+      a.innerHTML = `<button class="btn ghost" id="loginBtn">Login</button>`;
+      $('#loginBtn') && $('#loginBtn').addEventListener('click', () => openModal('authModal'));
+    }
+  }
+
+  // ---------- products ----------
+  async function loadProducts(reset = false) {
+    if (reset) { productsOffset = 0; $('#productsGrid').innerHTML = ''; }
+    const q = encodeURIComponent($('#searchInput')?.value.trim() || '');
+    const cat = encodeURIComponent($('#filterCategory')?.value || '');
+    const loc = encodeURIComponent($('#filterLocation')?.value || '');
+    const sort = encodeURIComponent($('#sortSelect')?.value || 'newest');
+    try {
+      const res = await apiGet(`/products?q=${q}&category=${cat}&location=${loc}&sort=${sort}&offset=${productsOffset}&limit=${PAGE_SIZE}`);
+      const items = res.items || res;
+      if (reset) state.products = (items || []).slice();
+      else state.products = (state.products || []).concat(items || []);
+      (items || []).forEach(p => renderProductCard(normalizeProduct(p)));
+      productsOffset += (items || []).length;
+      const hasMore = (typeof res.hasMore !== 'undefined') ? res.hasMore : ((items || []).length >= PAGE_SIZE);
+      const loadMoreBtn = $('#loadMoreBtn');
+      if (loadMoreBtn) loadMoreBtn.disabled = !hasMore;
+      updateAdminCounters();
+    } catch (e) {
+      console.error('Failed to load products', e);
+      showToast('Failed to load products');
+    }
+  }
+
+  function normalizeProduct(p) {
+    // Map common variations from backend into expected fields
+    return {
+      id: p.id ?? p.ID ?? p.product_id ?? p.productId ?? '',
+      name: p.name ?? p.title ?? '',
+      desc: p.desc ?? p.description ?? p.text ?? '',
+      price: Number(p.price ?? p.cost ?? 0),
+      unit: p.unit ?? p.measure ?? '',
+      category: p.category ?? p.cat ?? '',
+      stock: p.stock ?? p.qty ?? p.quantity ?? 0,
+      location: p.location ?? p.county ?? '',
+      owner: p.owner ?? p.seller ?? p.user ?? '',
+      photo: p.photo ?? p.image ?? p.photo_url ?? ''
+    };
+  }
+
+  function updateAdminCounters() {
+    $('#totalProducts') && ($('#totalProducts').textContent = state.products ? state.products.length : '—');
+  }
+
+  function renderProductCard(pRaw) {
+    const p = normalizeProduct(pRaw);
+    const grid = $('#productsGrid');
+    if (!grid) return;
+    const el = document.createElement('article');
+    el.className = 'card';
+    el.setAttribute('role', 'listitem');
+
+    const photoHtml = p.photo ? `<img src="${escapeHtml(p.photo)}" alt="${escapeHtml(p.name)}" loading="lazy">` : '<span>🥕</span>';
+    const name = escapeHtml(p.name || 'Unnamed');
+    const category = escapeHtml(p.category || '—');
+    const location = escapeHtml(p.location || '—');
+    const owner = escapeHtml(p.owner || '—');
+    const price = fmt(p.price || 0);
+    const unit = escapeHtml(p.unit || '');
+
+    el.innerHTML = `
+      <div class="media">${photoHtml}</div>
+      <div class="body">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <h3 style="margin:0">${name} <span class="chip ${p.stock > 0 ? '' : 'danger'}" style="margin-left:8px;font-size:.8rem;padding:4px 8px">${p.stock > 0 ? 'In Stock' : 'Out of stock'}</span></h3>
+          <button class="btn ghost" data-wish="${escapeHtml(String(p.id || ''))}" title="Save">♡</button>
+        </div>
+        <div class="muted" style="margin-top:8px">${category} · ${location} · Owner: ${owner}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+          <div class="price">${price} / ${unit}</div>
+          <div>
+            <button class="btn" data-add="${escapeHtml(String(p.id || ''))}">Add</button>
+            <button class="btn ghost" data-view="${escapeHtml(String(p.id || ''))}">View</button>
+          </div>
+        </div>
+      </div>`;
+    grid.appendChild(el);
+  }
+
+  // ---------- farmers ----------
+  async function loadFarmers() {
+    try {
+      const res = await apiGet('/farmers');
+      state.farmers = res.items || res;
+      renderFarmers();
+    } catch (e) {
+      console.error(e);
+      showToast('Failed to load farmers');
+    }
+  }
+  function renderFarmers() {
+    const grid = $('#farmersGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    (state.farmers || []).forEach(f => {
+      const el = document.createElement('article');
+      el.className = 'card';
+      const name = escapeHtml(f.name || 'Farmer');
+      const county = escapeHtml(f.county || '');
+      const verified = f.verified ? '<span class="badge">Verified</span>' : '';
+      const bio = escapeHtml(f.bio || '');
+      const id = escapeHtml(String(f.id || ''));
+      el.innerHTML = `<div class="media"><span>👨🏾‍🌾</span></div><div class="body"><h3 style="margin:0">${name} from ${county} ${verified}</h3><p class="muted">${bio}</p><button class="btn ghost" data-contact="${id}">Contact</button></div>`;
+      grid.appendChild(el);
+    });
+  }
+
+  // Facets (categories, locations) — populate both filter & new product select
+  async function loadFacets() {
+    try {
+      const res = await apiGet('/products/facets');
+      state.categories = res.categories || res.cats || res.categories_list || [];
+      state.locations = res.locations || res.counties || [];
+    } catch (e) {
+      // if facets endpoint not available, fall back to a small default list
+      console.warn('Facets not available, using defaults', e);
+      state.categories = state.categories.length ? state.categories : ['Vegetables','Fruits','Grains','Dairy','Livestock','Seeds','Fertilizers','Tools'];
+      state.locations = state.locations.length ? state.locations : ['Nairobi','Nakuru','Kisumu','Meru','Embu'];
+    }
+    // populate selects (guard existence)
+    const catSel = $('#filterCategory');
+    const newCat = $('#newCategory');
+    if (catSel) {
+      catSel.innerHTML = '<option value="">All categories</option>';
+      state.categories.forEach(c => { const o = document.createElement('option'); o.value = c; o.textContent = c; catSel.appendChild(o); });
+    }
+    if (newCat) {
+      newCat.innerHTML = '';
+      state.categories.forEach(c => { const o2 = document.createElement('option'); o2.value = c; o2.textContent = c; newCat.appendChild(o2); });
+    }
+    const locSel = $('#filterLocation');
+    if (locSel) {
+      locSel.innerHTML = '<option value="">All locations</option>';
+      (state.locations || []).forEach(l => { const o = document.createElement('option'); o.value = l; o.textContent = l; locSel.appendChild(o); });
+    }
+  }
+
+  // admin tables loader (best-effort)
+  async function loadAdminTables() {
+    try {
+      try {
+        const res = await apiGet('/admin/overview');
+        if (res) {
+          $('#totalProducts') && ($('#totalProducts').textContent = res.totalProducts || 0);
+          $('#totalOrders') && ($('#totalOrders').textContent = res.totalOrders || 0);
+          $('#pendingReviews') && ($('#pendingReviews').textContent = res.pendingReviews || 0);
+        }
+      } catch (err) { /* ignore */ }
+
+      const prods = await apiGet('/products?limit=1000');
+      renderProductsTable(prods.items || prods);
+      const orders = await apiGet('/orders');
+      renderOrdersTable(orders.orders || orders.items || orders);
+      const reviews = await apiGet('/reviews?status=pending');
+      renderReviewsTable(reviews.reviews || reviews.items || reviews);
+    } catch (e) {
+      console.warn('Admin tables load error', e);
+    }
+  }
+
+  function renderProductsTable(items) {
+    const pbody = $('#productsTable tbody');
+    if (!pbody) return;
+    pbody.innerHTML = '';
+    (items || []).forEach(p => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${escapeHtml(String(p.id || ''))}</td><td>${escapeHtml(p.name || '')}</td><td>${escapeHtml(p.category || '')}</td><td>${fmt(p.price || 0)}</td><td>${escapeHtml(p.owner || p.seller || '—')}</td><td><button class="btn ghost" data-edit="${escapeHtml(String(p.id || ''))}">Edit</button> <button class="btn danger" data-del="${escapeHtml(String(p.id || ''))}">Delete</button></td>`;
+      pbody.appendChild(tr);
+    });
+  }
+  function renderOrdersTable(items) {
+    const obody = $('#ordersTable tbody');
+    if (!obody) return;
+    obody.innerHTML = '';
+    (items || []).forEach(o => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${escapeHtml(String(o.id || ''))}</td><td>${escapeHtml(o.user || o.customer || '—')}</td><td>${fmt(o.total || 0)}</td><td>${escapeHtml(o.status || '')}</td><td><button class="btn ghost" data-markshipped="${escapeHtml(String(o.id || ''))}">Mark shipped</button> <button class="btn" data-track="${escapeHtml(String(o.id || ''))}">Track</button></td>`;
+      obody.appendChild(tr);
+    });
+  }
+  function renderReviewsTable(items) {
+    const rbody = $('#reviewsTable tbody');
+    if (!rbody) return;
+    rbody.innerHTML = '';
+    (items || []).forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${escapeHtml(String(r.id || ''))}</td><td>${escapeHtml(r.productName || r.product || '—')}</td><td>${escapeHtml(r.user || '')}</td><td>${escapeHtml(String(r.rating || ''))}</td><td>${escapeHtml(r.text || r.comment || '')}</td><td><button class="btn ghost" data-approve="${escapeHtml(String(r.id || ''))}">Approve</button> <button class="btn danger" data-removereview="${escapeHtml(String(r.id || ''))}">Delete</button></td>`;
+      rbody.appendChild(tr);
+    });
+  }
+
+  // ---------- cart rendering & operations ----------
+  async function renderCartUI() {
+    try {
+      const list = $('#cartList');
+      if (!list) return;
+      list.innerHTML = '';
+      let total = 0;
+
+      if (state.user) {
+        // server-backed cart
+        const res = await apiGet('/cart');
+        const items = res.items || res || [];
+        state.cartLocal = items.map(i => ({
+          cartId: i.id || i.cart_id || null,
+          pid: i.product_id || i.productId || i.product || null,
+          qty: i.quantity || i.qty || 1,
+          name: i.name || (i.product && i.product.name) || 'Product',
+          price: Number(i.price || 0)
+        }));
+        for (const item of state.cartLocal) {
+          total += (item.price || 0) * item.qty;
+          const row = document.createElement('div');
+          row.style.display = 'grid';
+          row.style.gridTemplateColumns = '1fr auto auto';
+          row.style.gap = '8px';
+          row.style.alignItems = 'center';
+          const nameHtml = `<strong>${escapeHtml(item.name)}</strong> <span class="muted">× ${item.qty}</span>`;
+          const priceHtml = fmt((item.price || 0) * item.qty);
+          const controls = `<button class="btn ghost" data-minus-cartid="${escapeHtml(String(item.cartId || ''))}">−</button> <button class="btn ghost" data-plus-cartid="${escapeHtml(String(item.cartId || ''))}">+</button> <button class="btn danger" data-removecart="${escapeHtml(String(item.cartId || ''))}">✕</button>`;
+          row.innerHTML = `<div>${nameHtml}</div><div>${priceHtml}</div><div>${controls}</div>`;
+          list.appendChild(row);
+        }
+      } else {
+        // local cart (anonymous)
+        for (const item of state.cartLocal) {
+          const p = await fetchProductFromState(item.pid);
+          if (!p) continue;
+          total += (Number(p.price) || 0) * item.qty;
+          const row = document.createElement('div');
+          row.style.display = 'grid';
+          row.style.gridTemplateColumns = '1fr auto auto';
+          row.style.gap = '8px';
+          row.style.alignItems = 'center';
+          const nameHtml = `<strong>${escapeHtml(p.name)}</strong> <span class="muted">× ${item.qty}</span>`;
+          const priceHtml = fmt((p.price || 0) * item.qty);
+          const controls = `<button class="btn ghost" data-minus="${escapeHtml(String(p.id || item.pid || ''))}">−</button> <button class="btn ghost" data-plus="${escapeHtml(String(p.id || item.pid || ''))}">+</button> <button class="btn danger" data-remove="${escapeHtml(String(p.id || item.pid || ''))}">✕</button>`;
+          row.innerHTML = `<div>${nameHtml}</div><div>${priceHtml}</div><div>${controls}</div>`;
+          list.appendChild(row);
+        }
+      }
+
+      $('#cartCount') && ($('#cartCount').textContent = state.cartLocal.reduce((s, i) => s + (i.qty || 0), 0));
+      $('#cartTotal') && ($('#cartTotal').textContent = fmt(total));
+    } catch (e) {
+      console.error('renderCartUI', e);
+    }
+  }
+
+  async function addToCart(productId) {
+    try {
+      if (state.user) {
+        // POST /cart { product_id, quantity }
+        await apiPost('/cart', { product_id: productId, quantity: 1 });
+      } else {
+        const it = state.cartLocal.find(x => x.pid === productId);
+        if (it) it.qty++;
+        else state.cartLocal.push({ pid: productId, qty: 1 });
+        saveLocalCart();
+      }
+      await renderCartUI();
+      openModal('cartModal');
+      showToast('Added to cart');
+    } catch (e) {
+      console.error(e);
+      showToast('Failed to add');
+    }
+  }
+
+  async function changeCartQtyCartId(cartId, delta) {
+    try {
+      const it = state.cartLocal.find(x => String(x.cartId) === String(cartId));
+      const currentQty = it ? (it.qty || 0) : 0;
+      const newQty = Math.max(0, currentQty + delta);
+      if (newQty <= 0) {
+        await apiDelete('/cart', { id: cartId });
+      } else {
+        await apiPut('/cart', { id: cartId, quantity: newQty });
+      }
+      await renderCartUI();
+    } catch (e) {
+      console.error(e); showToast('Cart update failed');
+    }
+  }
+
+  async function changeCartQty(productId, delta) {
+    try {
+      if (state.user) {
+        const it = state.cartLocal.find(x => String(x.pid) === String(productId));
+        if (!it || !it.cartId) {
+          await renderCartUI();
+          return;
+        }
+        await changeCartQtyCartId(it.cartId, delta);
+      } else {
+        const it = state.cartLocal.find(x => x.pid === productId);
+        if (!it) return;
+        it.qty += delta;
+        if (it.qty <= 0) state.cartLocal = state.cartLocal.filter(x => x.pid !== productId);
+        saveLocalCart();
+        await renderCartUI();
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  async function removeFromCart(productOrCartId) {
+    try {
+      if (state.user) {
+        await apiDelete('/cart', { id: productOrCartId });
+      } else {
+        state.cartLocal = state.cartLocal.filter(x => String(x.pid) !== String(productOrCartId));
+        saveLocalCart();
+      }
+      await renderCartUI();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  // ---------- product lookup fallback ----------
+  async function fetchProductFromState(id) {
+    let p = (state.products || []).find(x => String(x.id) === String(id));
+    if (p) return p;
+    try {
+      const res = await apiGet(`/products?product_id=${encodeURIComponent(id)}`);
+      if (res && (res.items && res.items[0])) return normalizeProduct(res.items[0]);
+      if (res && res.id) return normalizeProduct(res);
+    } catch (e) { /* ignore */ }
+    return { id, name: 'Unknown', price: 0, unit: '' };
+  }
+
+  // ---------- orders / wishlist / reviews helpers ----------
+  async function populateOrders() {
+    try {
+      const res = await apiGet('/orders');
+      state.orders = res.orders || res.items || res || [];
+      const box = $('#ordersList');
+      if (!box) return;
+      box.innerHTML = '';
+      if (!state.orders.length) {
+        box.textContent = 'No orders yet.';
+        return;
+      }
+      state.orders.forEach(o => {
+        const div = document.createElement('div');
+        div.style.display = 'grid';
+        div.style.gridTemplateColumns = '1fr auto auto';
+        div.style.gap = '8px';
+        div.innerHTML = `<div><strong>${escapeHtml(String(o.id || ''))}</strong><div class="muted">${((o.items || []).length || 0)} items</div></div><div>${fmt(o.total || 0)}</div><div class="chip">${escapeHtml(o.status || '')}</div>`;
+        box.appendChild(div);
+      });
+    } catch (e) {
+      console.error(e);
+      $('#ordersList').textContent = 'Failed to load orders';
+    }
+  }
+
+  async function populateWishlist() {
+    try {
+      const box = $('#wishlistList');
+      if (!box) return;
+      box.innerHTML = '';
+      if (!state.user) {
+        box.textContent = 'Login to view wishlist';
+        return;
+      }
+      const res = await apiGet('/wishlist');
+      const items = res.items || res || [];
+      if (!items.length) {
+        box.textContent = 'Your wishlist is empty.';
+        return;
+      }
+      for (const pid of items) {
+        const p = await fetchProductFromState(pid);
+        const row = document.createElement('div');
+        row.style.display = 'grid';
+        row.style.gridTemplateColumns = '1fr auto auto';
+        row.style.gap = '8px';
+        row.style.alignItems = 'center';
+        row.innerHTML = `<div><strong>${escapeHtml(p.name)}</strong> <span class="muted">${fmt(p.price)} / ${escapeHtml(p.unit)}</span></div><div><button class="btn ghost" data-view="${escapeHtml(String(p.id || ''))}">View</button></div><div><button class="btn danger" data-removewish="${escapeHtml(String(p.id || ''))}">Remove</button></div>`;
+        box.appendChild(row);
+      }
+    } catch (e) {
+      console.error(e);
+      showToast('Failed to load wishlist');
+    }
+  }
+
+  // ---------- session restore ----------
+  async function tryRestoreSession() {
+    try {
+      const res = await apiGet('/auth/me');
+      state.user = res.user || null;
+      state.csrf = res.csrf || res.csrf_token || state.csrf || null;
+      renderHeader();
+    } catch {
+      state.user = null;
+      state.csrf = null;
+      renderHeader();
+    }
+  }
+
+  // ---------- binding UI events ----------
+  function bindUiEvents() {
+    if ($('#searchBtn')) {
+      $('#searchBtn').addEventListener('click', () => { $('#productsGrid').innerHTML = ''; loadProducts(true); location.hash = '#products'; });
+      $('#searchInput') && $('#searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('#searchBtn').click(); });
+    }
+
+    ['filterCategory', 'filterLocation', 'sortSelect'].forEach(id => {
+      const el = $(`#${id}`);
+      if (el) el.addEventListener('change', () => { $('#productsGrid').innerHTML = ''; loadProducts(true); });
+    });
+
+    if ($('#clearFiltersBtn')) {
+      $('#clearFiltersBtn').addEventListener('click', () => { if($('#filterCategory'))$('#filterCategory').value = ''; if($('#filterLocation'))$('#filterLocation').value = ''; if($('#sortSelect'))$('#sortSelect').value = 'newest'; $('#productsGrid').innerHTML = ''; loadProducts(true); });
+    }
+
+    if ($('#loadMoreBtn')) $('#loadMoreBtn').addEventListener('click', () => loadProducts(false));
+    if ($('#spotlightShopBtn')) $('#spotlightShopBtn').addEventListener('click', () => { if($('#filterCategory'))$('#filterCategory').value = 'Vegetables'; if($('#filterLocation'))$('#filterLocation').value = 'Meru'; $('#productsGrid').innerHTML = ''; loadProducts(true); location.hash = '#products'; });
+
+    // farmers contact
+    const farmersGrid = $('#farmersGrid');
+    if (farmersGrid) {
+      farmersGrid.addEventListener('click', async e => {
+        const b = e.target.closest('[data-contact]');
+        if (!b) return;
+        const id = b.getAttribute('data-contact');
+        try {
+          const f = await apiGet(`/farmers/${encodeURIComponent(id)}`);
+          $('#contactSummary') && ($('#contactSummary').textContent = `${f.name} • ${f.phone || ''} • ${f.email || ''}`);
+          $('#callSeller') && ($('#callSeller').href = `tel:${f.phone || ''}`);
+          $('#smsSeller') && ($('#smsSeller').href = `sms:${f.phone || ''}`);
+          $('#emailSeller') && ($('#emailSeller').href = `mailto:${f.email || ''}`);
+          openModal('contactModal');
+        } catch (err) {
+          console.error(err);
+          showToast('Failed to fetch contact');
+        }
+      });
+    }
+
+    // product grid delegation (add/view/wish)
+    const productsGrid = $('#productsGrid');
+    if (productsGrid) {
+      productsGrid.addEventListener('click', async e => {
+        const t = e.target.closest('button');
+        if (!t) return;
+        const add = t.getAttribute('data-add');
+        const view = t.getAttribute('data-view');
+        const wish = t.getAttribute('data-wish');
+        if (add) { await addToCart(add); }
+        if (view) { openProductDialogById(view); }
+        if (wish) {
+          if (!state.user) {
+            const list = JSON.parse(localStorage.getItem('fm_wishlist') || '[]');
+            if (!list.includes(wish)) list.push(wish); else list.splice(list.indexOf(wish), 1);
+            localStorage.setItem('fm_wishlist', JSON.stringify(list));
+            showToast('Wishlist updated');
+          } else {
+            try { await apiPost('/wishlist/toggle', { product_id: wish }); showToast('Wishlist updated'); }
+            catch (e) { console.error(e); showToast('Failed to update wishlist'); }
+          }
+        }
+      });
+    }
+
+    // cart list handling (handles both server and local)
+    if ($('#cartList')) {
+      $('#cartList').addEventListener('click', async e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const minusCart = b.getAttribute('data-minus-cartid');
+        const plusCart = b.getAttribute('data-plus-cartid');
+        const removeCart = b.getAttribute('data-removecart');
+        const minus = b.getAttribute('data-minus');
+        const plus = b.getAttribute('data-plus');
+        const rm = b.getAttribute('data-remove');
+
+        if (minusCart) await changeCartQtyCartId(minusCart, -1);
+        else if (plusCart) await changeCartQtyCartId(plusCart, +1);
+        else if (removeCart) await removeFromCart(removeCart);
+        else if (minus) await changeCartQty(minus, -1);
+        else if (plus) await changeCartQty(plus, +1);
+        else if (rm) await removeFromCart(rm);
+
+        await renderCartUI();
+      });
+    }
+
+    if ($('#checkoutBtn')) {
+      $('#checkoutBtn').addEventListener('click', async () => {
+        if (!state.cartLocal.length) return showToast('Your cart is empty.');
+        try {
+          const payload = { items: state.cartLocal.map(i => ({ productId: i.pid, qty: i.qty })), user: state.user?.email || null };
+          const order = await apiPost('/orders', payload);
+          showToast('Order placed: ' + (order.order_id || order.id || '—'));
+          state.cartLocal = [];
+          saveLocalCart();
+          await renderCartUI();
+          await loadAdminTables();
+        } catch (e) {
+          console.error(e);
+          showToast('Checkout failed');
+        }
+      });
+    }
+
+    // testimonials controls
+    if ($('#prevQuote')) $('#prevQuote').addEventListener('click', () => { qi = (qi - 1 + (state.testimonials.length || 1)) % (state.testimonials.length || 1); showCurrentTestimonial(); });
+    if ($('#nextQuote')) $('#nextQuote').addEventListener('click', () => { qi = (qi + 1) % (state.testimonials.length || 1); showCurrentTestimonial(); });
+
+    if ($('#trackBtn')) {
+      $('#trackBtn').addEventListener('click', async () => {
+        const id = $('#trackInput').value.trim();
+        if (!id) return;
+        try {
+          const res = await apiGet(`/orders/${encodeURIComponent(id)}/status`);
+          $('#trackStatus').textContent = 'Status: ' + (res.status || 'Not found');
+        } catch (e) {
+          $('#trackStatus').textContent = 'Status: Not found';
+        }
+      });
+    }
+
+    if ($('#subscribeBtn')) {
+      $('#subscribeBtn').addEventListener('click', async () => {
+        const e = $('#subscribeEmail').value.trim();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) return $('#subscribeMsg').textContent = 'Enter a valid email.';
+        try {
+          await apiPost('/subscribe', { email: e });
+          $('#subscribeMsg').textContent = 'Subscribed!';
+        } catch (err) {
+          console.error(err);
+          $('#subscribeMsg').textContent = 'Subscription failed';
+        }
+      });
+    }
+
+    // auth (login/signup)
+    if ($('#authSubmit')) {
+      $('#authSubmit').addEventListener('click', async () => {
+        const email = $('#authEmail').value.trim();
+        const pass = $('#authPass').value;
+        const name = $('#authName').value.trim();
+        if (!email || !pass || (authMode === 'signup' && !name)) { $('#authMsg').textContent = 'Fill in all required fields.'; return; }
+        try {
+          let res;
+          if (authMode === 'signup') {
+            res = await apiPost('/auth/signup', { name, email, password: pass });
+          } else {
+            res = await apiPost('/auth/login', { email, password: pass });
+          }
+          if (res && res.error) throw new Error(res.error || 'Auth failed');
+          state.user = res.user || { name, email };
+          state.csrf = res.csrf || res.csrf_token || state.csrf || null;
+          renderHeader();
+          const modal = $('#authModal'); if (modal && modal.close) modal.close();
+          showToast(authMode === 'signup' ? 'Account created and logged in' : 'Logged in');
+        } catch (err) {
+          console.error('Auth error', err);
+          $('#authMsg').textContent = (err && err.message) || 'Authentication failed';
+        }
+      });
+    }
+
+    if ($('#switchToSignup')) {
+      $('#switchToSignup').addEventListener('click', () => {
+        const title = $('#authTitle');
+        if (!title) return;
+        if (authMode === 'login') {
+          authMode = 'signup';
+          title.textContent = 'Sign up';
+          $('#authMsg').textContent = 'Create your account.';
+          $('#switchToSignup').textContent = 'Switch to Login';
+          $('#authSubmit').textContent = 'Create account';
+          $('#authNameWrap').style.display = '';
+        } else {
+          authMode = 'login';
+          title.textContent = 'Login';
+          $('#authMsg').textContent = '';
+          $('#switchToSignup').textContent = 'Switch to Sign up';
+          $('#authSubmit').textContent = 'Continue';
+          $('#authNameWrap').style.display = 'none';
+        }
+      });
+    }
+
+    if ($('#resetBtn')) {
+      $('#resetBtn').addEventListener('click', async () => {
+        const e = $('#resetEmail').value.trim();
+        if (!e) return $('#resetMsg').textContent = 'Enter email';
+        try {
+          await apiPost('/auth/reset', { email: e });
+          $('#resetMsg').textContent = 'Reset link sent to ' + e;
+        } catch (err) {
+          $('#resetMsg').textContent = 'Failed to send reset link';
+        }
+      });
+    }
+
+    document.querySelectorAll('[data-open="rewardsModal"]').forEach(el => el.addEventListener('click', async () => {
+      try {
+        const res = await apiGet('/rewards');
+        $('#rewardsInfo').textContent = `You have ${res.points || 0} points.`;
+      } catch (e) {
+        $('#rewardsInfo').textContent = 'Failed to load points';
+      }
+    }));
+
+    document.querySelectorAll('[data-open="ordersModal"]').forEach(el => el.addEventListener('click', () => populateOrders()));
+    document.querySelectorAll('[data-open="wishlistModal"]').forEach(el => el.addEventListener('click', () => populateWishlist()));
+
+    // sell form: send FormData (so photo uploads work)
+    if ($('#sellForm')) {
+      $('#sellForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!state.user) { showToast('Please login to publish a product'); openModal('authModal'); return; }
+        const fd = new FormData(e.target);
+        // normalize numeric fields to strings
+        if (fd.get('price')) fd.set('price', String(Number(fd.get('price')) || 0));
+        if (fd.get('qty')) fd.set('qty', String(Number(fd.get('qty')) || 0));
+        fd.set('owner', state.user?.email || 'Seller');
+        try {
+          await apiPost('/products', fd); // passes FormData through
+          showToast('Product published!');
+          e.target.reset();
+          $('#productsGrid').innerHTML = '';
+          productsOffset = 0;
+          await loadProducts(true);
+          await loadAdminTables();
+        } catch (err) {
+          console.error(err);
+          showToast('Failed to publish product');
+        }
+      });
+    }
+
+    // products table actions
+    if ($('#productsTable')) {
+      $('#productsTable').addEventListener('click', async e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const del = b.getAttribute('data-del');
+        const edit = b.getAttribute('data-edit');
+        if (del) {
+          openModal('confirmModal');
+          $('#confirmDeleteBtn').onclick = async () => {
+            try {
+              await apiDelete('/products', { id: del });
+              await loadProducts(true);
+              await loadAdminTables();
+              const cm = $('#confirmModal'); if (cm && cm.close) cm.close();
+              showToast('Product deleted');
+            } catch (err) {
+              console.error(err);
+              showToast('Delete failed');
+            }
+          };
+        }
+        if (edit) {
+          showToast('Edit not implemented in this UI — use admin API or implement a modal.');
+        }
+      });
+    }
+
+    // orders table actions
+    if ($('#ordersTable')) {
+      $('#ordersTable').addEventListener('click', async e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const id = b.getAttribute('data-markshipped');
+        const track = b.getAttribute('data-track');
+        if (id) {
+          try {
+            await apiPut('/orders/' + encodeURIComponent(id) + '/status', { status: 'Shipped' });
+            await loadAdminTables();
+            showToast('Order marked shipped');
+          } catch (err) {
+            console.error(err);
+            showToast('Failed');
+          }
+        }
+        if (track) {
+          $('#trackInput').value = track;
+          $('#trackBtn').click();
+          window.location.hash = '#tracking';
+        }
+      });
+    }
+
+    // reviews table actions
+    if ($('#reviewsTable')) {
+      $('#reviewsTable').addEventListener('click', async e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        const app = b.getAttribute('data-approve');
+        const rem = b.getAttribute('data-removereview');
+        if (app) {
+          try {
+            await apiPut('/reviews/' + encodeURIComponent(app) + '/approve', {});
+            await loadAdminTables();
+            showToast('Approved');
+          } catch (err) {
+            showToast('Failed');
+          }
+        }
+        if (rem) {
+          try {
+            await apiDelete('/reviews', { id: rem });
+            await loadAdminTables();
+            showToast('Deleted');
+          } catch (err) {
+            showToast('Failed');
+          }
+        }
+      });
+    }
+
+    if ($('#submitReviewBtn')) {
+      $('#submitReviewBtn').addEventListener('click', async () => {
+        const rating = Number($('#reviewRating').value);
+        const text = $('#reviewText').value.trim();
+        if (!text) { $('#reviewMsg').textContent = 'Write a short review.'; return; }
+        try {
+          const pid = window.currentReviewProductId || (state.products[0] && state.products[0].id) || null;
+          if (!pid) { $('#reviewMsg').textContent = 'No product selected'; return; }
+          await apiPost('/reviews', { product_id: pid, rating: rating, comment: text });
+          $('#reviewMsg').textContent = 'Review submitted!';
+          await loadAdminTables();
+          setTimeout(() => { const rm = $('#reviewModal'); if (rm && rm.close) rm.close(); }, 600);
+        } catch (err) {
+          $('#reviewMsg').textContent = 'Failed to submit review';
+        }
+      });
+    }
+
+    // chat
+    if ($('#sendChatBtn')) {
+      $('#sendChatBtn').addEventListener('click', () => {
+        const msg = $('#chatInput').value.trim();
+        if (!msg) return;
+        const box = $('#chatBox');
+        const line = document.createElement('div');
+        line.textContent = 'You: ' + msg;
+        box.appendChild(line);
+        $('#chatInput').value = '';
+      });
+    }
+
+    // generic open/close via data attributes
+    
+document.body.addEventListener('click', e => {
+  const open = e.target.closest('[data-open]');
+  if (open) {
+    // prevent anchor navigation if present
+    try { if (open.tagName === 'A') e.preventDefault(); } catch(e) {}
+    const id = open.getAttribute('data-open');
+    if (id) openModal(id);
+    return;
+  }
+  const close = e.target.closest('[data-close]');
+  if (close) {
+    try { e.preventDefault(); } catch(e) {}
+    closeModal(close);
+    return;
+  }
+});
+
+
+    // menu active handling
+    function setActive() {
+      const h = location.hash || '#home';
+      $$('.menu a').forEach(a => a.classList.toggle('active', a.getAttribute('href') === h));
+    }
+    window.addEventListener('hashchange', setActive);
+    setActive();
+  }
+
+  // ---------- product dialog ----------
+  async function openProductDialogById(id) {
+    try {
+      const p = await fetchProductFromState(id);
+      if (p) {
+        window.currentReviewProductId = p.id;
+        openProductDialog(p);
+      } else {
+        showToast('Product not found');
+      }
+    } catch (e) {
+      showToast('Failed to load product');
+    }
+  }
+  function openProductDialog(p) {
+    const dlg = document.createElement('dialog');
+    dlg.innerHTML = `
+      <div class="modal-header"><h3>${escapeHtml(p.name || '')}</h3><button class="btn ghost" data-close>✕</button></div>
+      <div class="modal-body stack">
+        <div class="muted">${escapeHtml(p.category || '')} · ${escapeHtml(p.location || '')} · Owner: ${escapeHtml(p.owner || '')}</div>
+        <div>${escapeHtml(p.desc || '')}</div>
+        <div class="grid-3" style="margin-top:8px">
+          <button class="btn" data-add2="${escapeHtml(String(p.id || ''))}">Add to cart</button>
+          <button class="btn" data-open="reviewModal">Write review</button>
+          <button class="btn" data-msg="${escapeHtml(p.owner || '')}">Message seller</button>
+        </div>
+        <div style="margin-top:10px">Share: <button class="btn ghost" data-share>Share</button></div>
+      </div>
+      <div class="modal-footer"><button class="btn" data-close>Close</button></div>`;
+    document.body.appendChild(dlg);
+    dlg.querySelectorAll('button:not([type])').forEach(b=>b.type='button');
+    dlg.showModal();
+    dlg.addEventListener('click', async ev => {
+      const b = ev.target.closest('button');
+      if (!b) return;
+      if (b.hasAttribute('data-close')) dlg.close();
+      if (b.hasAttribute('data-add2')) { await addToCart(b.getAttribute('data-add2')); }
+      if (b.hasAttribute('data-open')) openModal(b.getAttribute('data-open'));
+      if (b.hasAttribute('data-msg')) {
+        try {
+          const farmer = await apiGet('/farmers/byname/' + encodeURIComponent(b.getAttribute('data-msg')));
+          $('#contactSummary') && ($('#contactSummary').textContent = `${farmer.name} • ${farmer.phone || ''} • ${farmer.email || ''}`);
+          $('#callSeller') && ($('#callSeller').href = `tel:${farmer.phone || ''}`);
+          $('#smsSeller') && ($('#smsSeller').href = `sms:${farmer.phone || ''}`);
+          $('#emailSeller') && ($('#emailSeller').href = `mailto:${farmer.email || ''}`);
+          openModal('contactModal');
+        } catch (e) { console.warn(e); }
+      }
+      if (b.hasAttribute('data-share')) {
+        const shareData = { title: p.name, text: `Check out ${p.name} on Farmlink`, url: location.href };
+        try {
+          if (navigator.share) navigator.share(shareData).catch(() => {});
+          else if (navigator.clipboard) { await navigator.clipboard.writeText(location.href); showToast('Link copied'); }
+          else { showToast('Share not supported'); }
+        } catch (e) { console.warn(e); }
+      }
+    });
+    dlg.addEventListener('close', () => dlg.remove());
+    // store current product id for review submission
+    window.currentReviewProductId = p.id;
+  }
+
+  // ---------- initialization ----------
+  await Promise.allSettled([tryRestoreSession(), loadFacets(), loadFarmers()]);
+  // initial products load
+  loadProducts(true);
+  // initial admin tables
+  loadAdminTables();
+  // bind ui
+  bindUiEvents();
+
+  // small helper to show testimonial (if available)
+  function showCurrentTestimonial() {
+    const arr = state.testimonials || [];
+    if (!arr.length) { $('#quote') && ($('#quote').textContent = 'No testimonials yet'); return; }
+    const t = arr[qi % arr.length];
+    $('#quote') && ($('#quote').textContent = t.text || '');
+    $('#quoteBy') && ($('#quoteBy').textContent = t.by ? `— ${t.by}` : '');
+  }
+  showCurrentTestimonial();
+
+});
+</script>
+<script>
+    document.getElementById("filterForm")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const query = new URLSearchParams(formData).toString();
+      const res = await fetch(`/api/products?${query}`);
+      const products = await res.json();
+      if (typeof renderProducts === "function") {
+        renderProducts(products);
+      } else {
+        console.log("Products loaded:", products);
+      }
+    });
+    </script><script>
+document.getElementById("checkoutBtn")?.addEventListener("click", async () => {
+  const phone = prompt("Enter your M-Pesa phone number (e.g. 2547XXXXXXXX):");
+  if (!phone) return;
+
+  // TODO: Replace with dynamic cart total calculation
+  const amount = 100;
+
+  const res = await fetch("/mpesa/stkpush", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ phone, amount })
+  });
+
+  const data = await res.json();
+  if (data.success) {
+    alert("Payment prompt sent to your phone. Please complete the transaction.");
+  } else {
+    alert("Failed to initiate M-Pesa payment. Try again.");
+  }
+});
+</script><script>
+    async function loadFarmerDashboard() {
+      try {
+        const res = await fetch("/api/farmer/dashboard");
+        const data = await res.json();
+        document.getElementById("salesSummary").textContent =
+          "Total Revenue: $" + data.revenue + " | Orders: " + data.orders;
+      } catch (e) {
+        console.error("Dashboard load failed", e);
+      }
+    }
+    loadFarmerDashboard();
+    </script><script>
+    document.getElementById("inventoryForm")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const formData = Object.fromEntries(new FormData(e.target));
+      try {
+        await fetch("/api/farmer/inventory", {
+          method: "POST",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify(formData)
+        });
+        alert("Inventory updated!");
+      } catch (e) {
+        alert("Failed to update inventory.");
+      }
+    });
+    </script><script>
+    document.getElementById("subscribeForm")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const formData = Object.fromEntries(new FormData(e.target));
+      try {
+        const res = await fetch("/api/subscribe", {
+          method:"POST",
+          headers: {"Content-Type":"application/json"},
+          body: JSON.stringify(formData)
+        });
+        const data = await res.json();
+        alert(data.message || "Subscription started!");
+      } catch (e) {
+        alert("Failed to start subscription.");
+      }
+    });
+    </script><script>
+function setUserRole(role) {
+  document.querySelectorAll("[data-role]").forEach(el => {
+    el.style.display = el.dataset.role === role ? "block" : "none";
+  });
+}
+
+// Example: fetch current user role (replace with real API)
+fetch("/api/me")
+  .then(r => r.json())
+  .then(user => {
+    setUserRole(user.role); // "farmer" or "buyer"
+  })
+  .catch(() => {
+    setUserRole("buyer"); // default fallback
+  });
+</script><script>
+    async function loadFarmerProducts() {
+      try {
+        const res = await fetch("/api/farmer/products");
+        const products = await res.json();
+        const container = document.getElementById("farmerProducts");
+        container.innerHTML = "";
+        products.forEach(p => {
+          const item = document.createElement("div");
+          item.innerHTML = `
+            <img src="${p.image || '/placeholder.png'}" alt="${p.name}" width="60">
+            <strong>${p.name}</strong> - $${p.price} (Stock: ${p.stock})
+            <button onclick="editProduct('${p.id}', '${p.name}', ${p.price}, ${p.stock})">Edit</button>
+            <button onclick="deleteProduct('${p.id}')">Delete</button>
+          `;
+          container.appendChild(item);
+        });
+      } catch (e) {
+        console.error("Failed to load products", e);
+      }
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm("Delete this product?")) return;
+      try {
+        await fetch("/api/farmer/products/" + id, { method: "DELETE" });
+        loadFarmerProducts();
+      } catch (e) {
+        alert("Failed to delete product");
+      }
+    }
+
+    function editProduct(id, name, price, stock) {
+      const form = document.getElementById("editProductForm");
+      form.style.display = "block";
+      form.elements["id"].value = id;
+      form.elements["name"].value = name;
+      form.elements["price"].value = price;
+      form.elements["stock"].value = stock;
+    }
+
+    document.getElementById("addProductForm")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      try {
+        await fetch("/api/farmer/products", {
+          method: "POST",
+          body: formData
+        });
+        e.target.reset();
+        loadFarmerProducts();
+      } catch (e) {
+        alert("Failed to add product");
+      }
+    });
+
+    document.getElementById("editProductForm")?.addEventListener("submit", async e => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const id = formData.get("id");
+      try {
+        await fetch("/api/farmer/products/" + id, {
+          method: "PUT",
+          body: formData
+        });
+        e.target.reset();
+        e.target.style.display = "none";
+        loadFarmerProducts();
+      } catch (e) {
+        alert("Failed to update product");
+      }
+    });
+
+    loadFarmerProducts();
+    </script></body></html>
